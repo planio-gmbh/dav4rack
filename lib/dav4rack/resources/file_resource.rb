@@ -292,8 +292,21 @@ module DAV4Rack
 
     protected
 
+    # Absolute path of the file or directory this resource represents.
+    #
+    # The path of the resource is already unescaped and may contain '..'
+    # segments, so this makes sure the result does not leave the root directory.
     def file_path
-      ::File.expand_path ::File.join(root, path)
+      root_path = ::File.expand_path root
+      file_path = ::File.expand_path ::File.join(root_path, path)
+
+      unless file_path == root_path or
+        file_path.start_with?(::File.join(root_path, '/'))
+
+        raise Forbidden
+      end
+
+      file_path
     end
 
     def prop_path
