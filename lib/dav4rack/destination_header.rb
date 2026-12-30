@@ -1,4 +1,5 @@
 require 'addressable/uri'
+require 'dav4rack/http_status'
 
 module DAV4Rack
   class DestinationHeader
@@ -10,8 +11,9 @@ module DAV4Rack
       @host = uri.host
       @path = uri.path
       unless @path_info = uri.path_info
-        # nil path info means path is outside the realm of script_name
-        raise ArgumentError, "invalid destination header value: #{uri.to_s}"
+        # nil path info means path is outside the realm of script_name, see
+        # RFC 4918, 9.8.5
+        raise HTTPStatus::BadGateway, "invalid destination header value: #{uri.to_s}"
       end
     end
 

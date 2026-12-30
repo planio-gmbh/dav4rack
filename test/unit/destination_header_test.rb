@@ -43,4 +43,9 @@ class DestinationHeaderTest < Minitest::Test
       d.validate(host: 'example.com', resource_path: '/bar')
   end
 
+  def test_should_refuse_path_outside_of_script_name
+    assert_raises(DAV4Rack::HTTPStatus::BadGateway) do
+      DAV4Rack::DestinationHeader.new DAV4Rack::Uri.new('/other/bar', script_name: '/foo')
+    end
+  end
 end

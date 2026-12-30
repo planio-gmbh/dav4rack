@@ -12,6 +12,13 @@ module DAV4Rack
     include DAV4Rack::HTTPStatus
     include DAV4Rack::Utils
 
+    # HTTP methods that are handled by the method of the same name. There is no
+    # handler for REPORT (RFC 3253) here, but subclasses may implement one.
+    HTTP_METHODS = %w(
+      OPTIONS HEAD GET PUT POST DELETE PROPFIND PROPPATCH MKCOL COPY MOVE LOCK
+      UNLOCK REPORT
+    ).freeze
+
     attr_reader :request, :response, :resource
 
 
@@ -65,8 +72,21 @@ module DAV4Rack
     # delegates to the handler method matching this requests http method.
     # must return an HTTPStatus. If nil / false, the resulting status will be
     # 200/OK
+    #
+    # send reaches every method of this object, including those of Kernel, so
+    # only names of supported_methods get there.
     def process_action
-      send request.request_method.downcase
+      if supported_methods.include? request.request_method.upcase
+        send request.request_method.downcase
+      else
+        response['Allow'] = supported_methods.join(',')
+        MethodNotAllowed
+      end
+    end
+
+    # Override this to support other HTTP methods in a subclass.
+    def supported_methods
+      HTTP_METHODS.select{ |name| respond_to? name.downcase, true }
     end
 
 
@@ -93,7 +113,7 @@ module DAV4Rack
       status = resource.options request, response
       if(status == OK)
         add_dav_header
-        response['Allow'] ||= 'OPTIONS,HEAD,GET,PUT,POST,DELETE,PROPFIND,PROPPATCH,MKCOL,COPY,MOVE,LOCK,UNLOCK'
+        response['Allow'] ||= supported_methods.join(',')
         response['Ms-Author-Via'] ||= 'DAV'
       end
       status

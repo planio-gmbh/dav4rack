@@ -1,8 +1,12 @@
 require 'addressable/uri'
+require 'dav4rack/http_status'
 
 module DAV4Rack
 
   # adds a bit of parsing logic around a header URI or path value
+  #
+  # Raises HTTPStatus::BadRequest if the value is no URI, or if its unescaped
+  # path is not valid UTF-8.
   class Uri
 
     attr_reader :host, :path, :path_info, :script_name
@@ -28,6 +32,7 @@ module DAV4Rack
 
       @host = uri.host
       @path = Addressable::URI.unencode uri.path
+      raise HTTPStatus::BadRequest unless @path.valid_encoding?
 
       if @script_name
         if @path =~ /\A(?<path>#{Regexp.escape @script_name}(?<path_info>\/.*))\z/
@@ -36,6 +41,8 @@ module DAV4Rack
       else
         @path_info = @path
       end
+    rescue Addressable::URI::InvalidURIError
+      raise HTTPStatus::BadRequest
     end
 
   end

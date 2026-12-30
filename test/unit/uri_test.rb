@@ -35,4 +35,18 @@ class UriTest < Minitest::Test
     assert_equal '/foo/bar', d.path
     assert_equal '/bar', d.path_info
   end
+
+  def test_should_refuse_invalid_uri
+    assert_raises(DAV4Rack::HTTPStatus::BadRequest) do
+      DAV4Rack::Uri.new 'http://example.com:port/foo/bar', script_name: '/foo'
+    end
+  end
+
+  def test_should_refuse_path_that_is_no_valid_utf8
+    ['/foo', nil].each do |script_name|
+      assert_raises(DAV4Rack::HTTPStatus::BadRequest) do
+        DAV4Rack::Uri.new '/foo/%c0%ae', script_name: script_name
+      end
+    end
+  end
 end

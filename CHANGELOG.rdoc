@@ -2,6 +2,8 @@
 * fixed open-ended dependencies
 * implement changes to work with Rack 3, bump dependency to ~> 3.x
 * remove dependency on Webrick
+* respond with 405 to HTTP methods without a handler, override Controller#supported_methods to add own ones
+* respond with 502 to Destination headers outside of the root URI path, and with 400 to invalid ones
 
 === v1.1.2
 * tests pass on Ruby 3
