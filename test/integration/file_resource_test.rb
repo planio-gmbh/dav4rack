@@ -74,6 +74,16 @@ class FileResourceTest < DAV4RackIntegrationTest
     assert_equal 'body', @response.body
   end
 
+  # RFC 4918 does not define a Depth header for PROPPATCH
+  def test_should_proppatch_only_the_requested_resource
+    create_test_collection_with_file
+    [{}, { 'HTTP_DEPTH' => 'infinity' }, { 'HTTP_DEPTH' => '1' }].each do |env|
+      proppatch '/folder', input: REQUEST_BODIES['PROPPATCH'], env: env
+      hrefs = multistatus_response('/d:href').map { |href| URI(href.text).path }
+      assert_equal ['/folder/'], hrefs, env.inspect
+    end
+  end
+
   def test_should_serve_file_system_root
     create_test_file
     @handler = DAV4Rack::Handler.new(root: '/',
@@ -115,6 +125,13 @@ class FileResourceTest < DAV4RackIntegrationTest
   end
 
   private
+
+  def create_test_collection_with_file
+    mkcol '/folder'
+    assert_response :created
+    put '/folder/child', input: 'body'
+    assert_response :created
+  end
 
   # sends the path as is, #request would encode the percent signs
   def request_encoded(method, path, env = {})

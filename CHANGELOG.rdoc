@@ -4,6 +4,7 @@
 * remove dependency on Webrick
 * respond with 405 to HTTP methods without a handler, override Controller#supported_methods to add own ones
 * respond with 502 to Destination headers outside of the root URI path, and with 400 to invalid ones
+* PROPPATCH only changes the requested resource, whatever the Depth header says
 
 === v1.1.2
 * tests pass on Ruby 3

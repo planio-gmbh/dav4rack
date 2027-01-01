@@ -323,7 +323,7 @@ module DAV4Rack
 
       r = XmlResponse.new(response, resource.namespaces)
       r.multistatus do |xml|
-        xml << Ox::Raw.new(resource.properties_xml_with_depth(properties))
+        xml << Ox::Raw.new(resource.properties_xml_with_depth(properties, 0))
       end
       MultiStatus
     end
